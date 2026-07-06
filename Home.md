@@ -29,6 +29,7 @@ you can build automations on.
 | [How the score works](How-the-score-works) | Understand the calculation in plain language. |
 | [Entities](Entities) | Know what every sensor means and which attributes exist. |
 | [Example automations](Example-automations) | Let SEMS actually control things. |
+| [Dashboard charts](Dashboard-charts) | Copy-paste ApexCharts cards for your dashboard. |
 | [Check that it works](Check-that-it-works) | Verify your setup with your own eyes. |
 | [FAQ](FAQ) | Quick answers to common questions. |
 
