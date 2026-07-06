@@ -21,13 +21,13 @@ you can build automations on.
 
 | Page | Read it when you want to... |
 |---|---|
-| [Installation](Installation.md) | Install SEMS through HACS, step by step. |
-| [Configuration](Configuration.md) | Understand every setting (and why the defaults are fine). |
-| [How the score works](How-the-score-works.md) | Understand the calculation in plain language. |
-| [Entities](Entities.md) | Know what every sensor means and which attributes exist. |
-| [Example automations](Example-automations.md) | Let SEMS actually control things. |
-| [Check that it works](Check-that-it-works.md) | Verify your setup with your own eyes. |
-| [FAQ](FAQ.md) | Quick answers to common questions. |
+| [Installation](Installation) | Install SEMS through HACS, step by step. |
+| [Configuration](Configuration) | Understand every setting (and why the defaults are fine). |
+| [How the score works](How-the-score-works) | Understand the calculation in plain language. |
+| [Entities](Entities) | Know what every sensor means and which attributes exist. |
+| [Example automations](Example-automations) | Let SEMS actually control things. |
+| [Check that it works](Check-that-it-works) | Verify your setup with your own eyes. |
+| [FAQ](FAQ) | Quick answers to common questions. |
 
 ## The one-minute summary
 

@@ -23,7 +23,7 @@ Attributes:
   ```
 
   This is the attribute to build charts and smarter automations on (see
-  [Example automations](Example-automations.md)).
+  [Example automations](Example-automations)).
 - **`hours_available`** — how many hours of price data the window currently
   holds (24 after tomorrow's prices are published, fewer before that).
 
@@ -50,7 +50,7 @@ against your supplier's app.
 
 Attributes: `price_type` (all_in/raw as configured), `export_price` (what
 exporting earns this hour), `effective_price` (what a kWh really costs you
-this hour — see [How the score works](How-the-score-works.md)).
+this hour — see [How the score works](How-the-score-works)).
 
 ## `binary_sensor.sems_free_power`
 

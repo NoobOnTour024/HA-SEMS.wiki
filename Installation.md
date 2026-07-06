@@ -44,14 +44,14 @@ solar forecast**, e.g. **Forecast.Solar** or **Solcast**.
      your **PV forecast entity**.
    - **Screen 2**: prices and taxes. **The defaults work** — you can simply
      click Submit and fine-tune later. See
-     [Configuration](Configuration.md) for what each field means.
+     [Configuration](Configuration) for what each field means.
 5. Done! You now have a **SEMS device** with all entities under it.
 
 ## Step 4 — Check that it works
 
 Debug mode is ON by default after installation, which gives you an extra
 sensor (`sensor.sems_diagnostics`) that says in plain language what SEMS
-found. Go to [Check that it works](Check-that-it-works.md) for a 5-minute
+found. Go to [Check that it works](Check-that-it-works) for a 5-minute
 verification checklist. Once you trust the numbers, switch debug mode off
 via **Settings → Devices & services → SEMS → Configure**.
 

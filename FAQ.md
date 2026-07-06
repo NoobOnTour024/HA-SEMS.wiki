@@ -6,7 +6,7 @@ SEMS needs at least **6 hours** of price data to say anything meaningful.
 If it finds fewer, it marks its entities unavailable instead of guessing,
 and writes a warning to the Home Assistant log (search for "sems"). Usual
 causes: the price entity is unavailable itself, or it isn't a supported
-format — see [Configuration](Configuration.md).
+format — see [Configuration](Configuration).
 
 ## `sensor.sems_current_price` doesn't match what I pay
 
@@ -26,7 +26,7 @@ values to match your contract.
 Because your own solar power is much cheaper than grid power — using it
 only "costs" the missed export payment (a few cents) instead of the full
 tariff. This is the core idea of SEMS: see
-[How the score works](How-the-score-works.md).
+[How the score works](How-the-score-works).
 
 ## Why doesn't rank 24 exist this morning?
 
@@ -70,7 +70,7 @@ recalculates immediately.
 ## Can SEMS control my devices directly?
 
 No, by design. SEMS gives you honest numbers; your automations decide what
-to do with them. See [Example automations](Example-automations.md) for
+to do with them. See [Example automations](Example-automations) for
 copy-paste starting points.
 
 ## Which price integrations are supported?

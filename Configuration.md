@@ -76,7 +76,7 @@ inside an all-in price, which it needs to know what **exporting** earns
 What your supplier charges per exported kWh ("terugleverkosten"), default
 €0.02/kWh. Exporting one kWh earns you:
 `bare market price − export fee`. This number is at the heart of the score —
-see [How the score works](How-the-score-works.md).
+see [How the score works](How-the-score-works).
 
 ### Solar installation size (0 = automatic)
 
@@ -92,7 +92,7 @@ Left at **0** (the default), SEMS assumes the sunniest forecast hour of the
 day covers your consumption. That works fine on sunny days but is too
 optimistic on gloomy winter days — filling in your real installation size
 makes those days realistic too. See
-[How the score works](How-the-score-works.md).
+[How the score works](How-the-score-works).
 
 ### Free power threshold
 
@@ -106,7 +106,7 @@ want to be more or less strict about what "free" means.
 ON by default after installation. Adds `sensor.sems_diagnostics`, which
 shows exactly what data SEMS found and every intermediate number. Turn it
 off via Configure once you've verified your setup — see
-[Check that it works](Check-that-it-works.md).
+[Check that it works](Check-that-it-works).
 
 ## The balance slider (not in the config — it's an entity!)
 
@@ -119,4 +119,4 @@ it's meant to be played with:
 
 Moving the slider recalculates all scores immediately, so you can see the
 effect right away in a chart. See
-[Check that it works](Check-that-it-works.md) for a ready-made chart card.
+[Check that it works](Check-that-it-works) for a ready-made chart card.

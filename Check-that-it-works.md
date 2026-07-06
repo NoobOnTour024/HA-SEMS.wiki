@@ -33,7 +33,7 @@ Now open the sensor's **attributes**. You'll see, hour by hour:
 
 Open your energy supplier's app and compare the current price with
 `sensor.sems_current_price`. They should match (within a rounding cent).
-If not, the [price type setting](Configuration.md) is probably wrong —
+If not, the [price type setting](Configuration) is probably wrong —
 that's the #1 setup mistake, and exactly what this sensor exists for.
 
 ## Step 3 — Sanity-check the scores
@@ -100,4 +100,4 @@ keeps working. You can switch it back on any time something looks odd.
 
 - Check **Settings → System → Logs** and search for `sems` — SEMS logs a
   clear warning whenever it can't read something.
-- The [FAQ](FAQ.md) covers the common cases.
+- The [FAQ](FAQ) covers the common cases.
