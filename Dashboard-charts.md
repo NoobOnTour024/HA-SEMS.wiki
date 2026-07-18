@@ -1,9 +1,9 @@
-# Dashboard charts (ApexCharts)
+﻿# Dashboard charts (ApexCharts)
 
 Ready-to-paste dashboard cards for the excellent
 [apexcharts-card](https://github.com/RomRider/apexcharts-card) (install it
-via HACS → search "apexcharts"). **Every card on this page has been loaded
-and tested in a real Home Assistant** — screenshots included.
+via HACS â†’ search "apexcharts"). **Every card on this page has been loaded
+and tested in a real Home Assistant** â€” screenshots included.
 
 All cards read one attribute: **`scores`** on `sensor.sems_rank`. It holds
 **today and tomorrow** back to back (up to 48 hours), one entry per block:
@@ -12,29 +12,29 @@ All cards read one attribute: **`scores`** on `sensor.sems_rank`. It holds
 start, price, effective_price, pv, score, relative_score, rank
 ```
 
-Because each day is ranked on its own, the `rank` line runs a fresh 1→24
+Because each day is ranked on its own, the `rank` line runs a fresh 1â†’24
 for today and again for tomorrow (it resets at midnight). You get today's
 earlier hours (a little history) on the left, and all of tomorrow once its
-prices are published (~13:00 CET — before that the tomorrow half is
-empty). One series per metric — no juggling two entities.
+prices are published (~13:00 CET â€” before that the tomorrow half is
+empty). One series per metric â€” no juggling two entities.
 
-Copy a card, open your dashboard → **Edit** → **Add card** → **Manual**,
+Copy a card, open your dashboard â†’ **Edit** â†’ **Add card** â†’ **Manual**,
 and paste.
 
 ## 1. Prices and rank
 
 ![Prices and rank](https://raw.githubusercontent.com/NoobOnTour024/HA-SEMS/main/assets/screenshots/card-prices-rank.png)
 
-Blue = the all-in price you pay from the grid; green = the effective price
-(what a kWh really costs you once your solar is counted, dips below zero on
-sunny days); the orange step line is the rank, peaking at 24 on each day's
-best hour.
+Two columns side by side per hour: blue = the all-in price you pay from the
+grid, green = the effective price (what a kWh really costs you once your
+solar is counted â€” it dips below zero on sunny days). The orange step line
+is the rank, peaking at 24 on each day's best hour.
 
 ```yaml
 type: custom:apexcharts-card
 header:
   show: true
-  title: SEMS — prices and rank
+  title: SEMS â€” prices and rank
 graph_span: 48h
 span:
   start: day
@@ -43,16 +43,21 @@ now:
   label: now
 yaxis:
   - id: price
+    min: ~0
     decimals: 2
   - id: rank
     opposite: true
     min: 0
     max: 24
     decimals: 0
+apex_config:
+  plotOptions:
+    bar:
+      columnWidth: 90%
 series:
   - entity: sensor.sems_rank
     name: All-in price
-    unit: " €/kWh"
+    unit: " â‚¬/kWh"
     type: column
     yaxis_id: price
     color: '#2a78d6'
@@ -61,7 +66,7 @@ series:
       return entity.attributes.scores.map((r) => [new Date(r.start).getTime(), r.price]);
   - entity: sensor.sems_rank
     name: Effective price
-    unit: " €/kWh"
+    unit: " â‚¬/kWh"
     type: column
     yaxis_id: price
     color: '#1baf7a'
@@ -81,20 +86,20 @@ series:
       return entity.attributes.scores.map((r) => [new Date(r.start).getTime(), r.rank]);
 ```
 
-## 2. Price breakdown — what you pay vs what it really costs
+## 2. Price breakdown â€” what you pay vs what it really costs
 
 ![Price breakdown](https://raw.githubusercontent.com/NoobOnTour024/HA-SEMS/main/assets/screenshots/card-price-breakdown.png)
 
 One stacked column per hour: the green part is the effective price, the
 blue part on top is your solar advantage (the bit your panels let you
 skip). Dark hours are almost all green; sunny hours have a small green
-base — even below zero — and a big blue top.
+base â€” even below zero â€” and a big blue top.
 
 ```yaml
 type: custom:apexcharts-card
 header:
   show: true
-  title: SEMS — price breakdown
+  title: SEMS â€” price breakdown
 graph_span: 48h
 span:
   start: day
@@ -107,7 +112,7 @@ apex_config:
 series:
   - entity: sensor.sems_rank
     name: Effective price
-    unit: " €/kWh"
+    unit: " â‚¬/kWh"
     type: column
     color: '#1baf7a'
     float_precision: 3
@@ -115,7 +120,7 @@ series:
       return entity.attributes.scores.map((r) => [new Date(r.start).getTime(), r.effective_price]);
   - entity: sensor.sems_rank
     name: Solar advantage
-    unit: " €/kWh"
+    unit: " â‚¬/kWh"
     type: column
     color: '#2a78d6'
     float_precision: 3
@@ -129,14 +134,14 @@ series:
 ![Score and sun](https://raw.githubusercontent.com/NoobOnTour024/HA-SEMS/main/assets/screenshots/card-score-sun.png)
 
 The score as columns (higher = better hour) with the solar forecast as a
-soft area behind it — so you *see* why the score rises when the sun comes
+soft area behind it â€” so you *see* why the score rises when the sun comes
 out.
 
 ```yaml
 type: custom:apexcharts-card
 header:
   show: true
-  title: SEMS — score and sun
+  title: SEMS â€” score and sun
 graph_span: 48h
 span:
   start: day
@@ -176,12 +181,12 @@ series:
         r.pv === null ? null : r.pv / 1000]);
 ```
 
-## 4. Appliance planner — rank with a top-5 line
+## 4. Appliance planner â€” rank with a top-5 line
 
 ![Appliance planner](https://raw.githubusercontent.com/NoobOnTour024/HA-SEMS/main/assets/screenshots/card-appliance-planner.png)
 
 Just the rank, with a dashed line at 19.5: every column above it is a
-**top-5 hour** of that day — where a "rank above 19" automation (see
+**top-5 hour** of that day â€” where a "rank above 19" automation (see
 [Example automations](Example-automations)) fires. Because each day is
 ranked on its own, the line means the same thing on both days.
 
@@ -189,7 +194,7 @@ ranked on its own, the line means the same thing on both days.
 type: custom:apexcharts-card
 header:
   show: true
-  title: SEMS — best hours for big appliances
+  title: SEMS â€” best hours for big appliances
 graph_span: 48h
 span:
   start: day
@@ -222,15 +227,15 @@ series:
       return entity.attributes.scores.map((r) => [new Date(r.start).getTime(), r.rank]);
 ```
 
-> Using quarter-hour resolution? Rank runs 1–96; set the yaxis `max` to 96
-> and the annotation `y` to ~77.5 (top-20 blocks ≈ top-5 hours).
+> Using quarter-hour resolution? Rank runs 1â€“96; set the yaxis `max` to 96
+> and the annotation `y` to ~77.5 (top-20 blocks â‰ˆ top-5 hours).
 
 ## Rolling 24-hour view
 
 Prefer one continuous window that always **starts at the current hour**
 (no history, tail reaching into tomorrow morning)? Read the `scores_24h`
 attribute of `sensor.sems_relative_score` instead of `scores` on
-`sensor.sems_rank` — same fields, 24 forward-looking entries. To make the
+`sensor.sems_rank` â€” same fields, 24 forward-looking entries. To make the
 axis shrink to exactly the known data, wrap the card in
 [config-template-card](https://github.com/iantrich/config-template-card):
 
@@ -248,11 +253,23 @@ card:
 
 ## Good to know
 
+- **A series in the legend says `N/A`?** The legend shows each series'
+  value *at the current moment*. `N/A` means that series has no data right
+  now â€” normal for a series that only covers tomorrow, before tomorrow's
+  prices are published (~13:00 CET). The cards on this page each draw one
+  continuous series that runs from today into tomorrow, so they always have
+  a value at "now". Cards from before v0.5.0 plotted a separate
+  `(today)` and `(tomorrow)` series per metric, and the tomorrow half sat
+  at `N/A` all morning â€” repaste the cards above to be rid of it.
+- **`min: ~0` on a price axis** is a *soft* minimum (an apexcharts-card
+  feature): the axis starts at 0, but stretches lower if the effective
+  price goes negative. Without it the axis starts at the cheapest hour,
+  which makes cheap hours look like zero-height columns.
 - Everything refreshes at the start of each block (hour or quarter), and
-  immediately when you move `number.sems_balance` — handy to see the
+  immediately when you move `number.sems_balance` â€” handy to see the
   effect of the slider live.
 - Today's earlier hours are recomputed with your *current* settings;
   prices don't change retroactively, so they match what those hours were.
 - Free-power hours push the score above 100 and the effective price below
-  zero — both intentional, see
+  zero â€” both intentional, see
   [How the score works](How-the-score-works).
