@@ -21,6 +21,11 @@ empty). One series per metric — no juggling two entities.
 Copy a card, open your dashboard → **Edit** → **Add card** → **Manual**,
 and paste.
 
+Every card shows **the current hour's values as big coloured numbers at the
+top**. Don't look for them in the legend at the bottom: that one always
+shows a series' *last* point, which on a 48-hour chart is 23:00 tomorrow.
+[Good to know](#good-to-know) explains the two settings that fix it.
+
 ## 1. Prices and rank
 
 ![Prices and rank](https://raw.githubusercontent.com/NoobOnTour024/HA-SEMS/main/assets/screenshots/card-prices-rank.png)
@@ -34,6 +39,8 @@ is the rank, peaking at 24 on each day's best hour.
 type: custom:apexcharts-card
 header:
   show: true
+  show_states: true
+  colorize_states: true
   title: SEMS — prices and rank
 graph_span: 48h
 span:
@@ -57,6 +64,9 @@ apex_config:
 series:
   - entity: sensor.sems_rank
     name: All-in price
+    show:
+      in_header: before_now
+      legend_value: false
     unit: " €/kWh"
     type: column
     yaxis_id: price
@@ -66,6 +76,9 @@ series:
       return entity.attributes.scores.map((r) => [new Date(r.start).getTime(), r.price]);
   - entity: sensor.sems_rank
     name: Effective price
+    show:
+      in_header: before_now
+      legend_value: false
     unit: " €/kWh"
     type: column
     yaxis_id: price
@@ -75,6 +88,9 @@ series:
       return entity.attributes.scores.map((r) => [new Date(r.start).getTime(), r.effective_price]);
   - entity: sensor.sems_rank
     name: Rank (24 = best)
+    show:
+      in_header: before_now
+      legend_value: false
     unit: " "
     type: line
     yaxis_id: rank
@@ -99,6 +115,8 @@ base — even below zero — and a big blue top.
 type: custom:apexcharts-card
 header:
   show: true
+  show_states: true
+  colorize_states: true
   title: SEMS — price breakdown
 graph_span: 48h
 span:
@@ -112,6 +130,9 @@ apex_config:
 series:
   - entity: sensor.sems_rank
     name: Effective price
+    show:
+      in_header: before_now
+      legend_value: false
     unit: " €/kWh"
     type: column
     color: '#1baf7a'
@@ -120,6 +141,9 @@ series:
       return entity.attributes.scores.map((r) => [new Date(r.start).getTime(), r.effective_price]);
   - entity: sensor.sems_rank
     name: Solar advantage
+    show:
+      in_header: before_now
+      legend_value: false
     unit: " €/kWh"
     type: column
     color: '#2a78d6'
@@ -141,6 +165,8 @@ out.
 type: custom:apexcharts-card
 header:
   show: true
+  show_states: true
+  colorize_states: true
   title: SEMS — score and sun
 graph_span: 48h
 span:
@@ -159,6 +185,9 @@ yaxis:
 series:
   - entity: sensor.sems_rank
     name: Score
+    show:
+      in_header: before_now
+      legend_value: false
     unit: " pts"
     type: column
     yaxis_id: score
@@ -168,6 +197,9 @@ series:
       return entity.attributes.scores.map((r) => [new Date(r.start).getTime(), r.score]);
   - entity: sensor.sems_rank
     name: Solar forecast
+    show:
+      in_header: before_now
+      legend_value: false
     unit: " kW"
     type: area
     yaxis_id: pv
@@ -194,6 +226,8 @@ ranked on its own, the line means the same thing on both days.
 type: custom:apexcharts-card
 header:
   show: true
+  show_states: true
+  colorize_states: true
   title: SEMS — best hours for big appliances
 graph_span: 48h
 span:
@@ -219,6 +253,9 @@ apex_config:
 series:
   - entity: sensor.sems_rank
     name: Rank (24 = best)
+    show:
+      in_header: before_now
+      legend_value: false
     unit: " "
     type: column
     color: '#2a78d6'
@@ -254,6 +291,8 @@ EM, …). Replace `sensor.your_pv_power` below.
 type: custom:apexcharts-card
 header:
   show: true
+  show_states: true
+  colorize_states: true
   title: SEMS — solar forecast vs actual
 graph_span: 48h
 span:
@@ -268,6 +307,9 @@ yaxis:
 series:
   - entity: sensor.sems_rank
     name: Forecast (used by SEMS)
+    show:
+      in_header: before_now
+      legend_value: false
     unit: " kW"
     type: area
     yaxis_id: kw
@@ -282,6 +324,8 @@ series:
   # >>> Replace with your own inverter / production power sensor <<<
   - entity: sensor.your_pv_power
     name: Actual production
+    show:
+      legend_value: false
     unit: " kW"
     type: line
     yaxis_id: kw
@@ -330,19 +374,34 @@ card:
 
 ## Good to know
 
-- **The number next to a series name is the series' _last_ block, not the
-  current hour.** apexcharts-card puts the final value of the plotted data
-  in the legend, so on a 48-hour card "Rank: 6" is the rank of the last
-  hour on the chart — 23:00 tomorrow. For *now*, read the entity states
-  themselves (`sensor.sems_rank`, `sensor.sems_current_price`) or hover the
-  chart for a per-hour tooltip.
-- **A series says `N/A`?** Same mechanism: the series has no last value
-  because it has no data at all. That's what happens to a series covering
-  only tomorrow before tomorrow's prices are published (~13:00 CET). Cards
-  from before v0.5.0 drew a separate `(today)` and `(tomorrow)` series per
-  metric, so every `(tomorrow)` entry read `N/A` all morning. The cards on
-  this page draw one continuous series that always contains today, so a
-  value is always there — repaste them to be rid of the `N/A`.
+- **The big coloured numbers at the top are the current hour** — that is
+  what the `header` block does. The legend at the *bottom* deliberately
+  shows names only, because apexcharts-card puts the series' **last**
+  plotted value there: on a 48-hour card that is 23:00 tomorrow, not now.
+  Two settings do the work, and both are already in every card above:
+
+  ```yaml
+  header:
+    show_states: true      # turn the header into a live readout
+    colorize_states: true  # in each series' own colour
+  series:
+    - show:
+        in_header: before_now  # the value just before now, not the last one
+        legend_value: false    # drop the misleading bottom number
+  ```
+
+  `in_header: before_now` (apexcharts-card v1.8.0+) exists precisely for
+  charts that run into the future. **Only put it on series that actually
+  do** — the ones with a `data_generator`. On a plain history series it
+  reads `N/A`, which is why "Actual production" in card 5 does not have it:
+  that series already ends at now, so its normal last value *is* current.
+- **A series says `N/A`?** It has no value to show. Besides the
+  `before_now` trap above, this happens to a series covering only tomorrow
+  before tomorrow's prices are published (~13:00 CET). Cards from before
+  v0.5.0 drew a separate `(today)` and `(tomorrow)` series per metric, so
+  every `(tomorrow)` entry read `N/A` all morning. The cards on this page
+  draw one continuous series that always contains today, so a value is
+  always there — repaste them to be rid of the `N/A`.
   (SEMS never pads unknown blocks with `null`: unpublished blocks are
   simply absent from `scores`, which is why the gap in the chart is honest.)
 - **`min: ~0` on a price axis** is a *soft* minimum (an apexcharts-card

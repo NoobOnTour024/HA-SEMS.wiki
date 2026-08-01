@@ -106,19 +106,38 @@ The cards on [Dashboard charts](Dashboard-charts) now draw **one**
 series per metric that runs from today straight into tomorrow, so a value
 is always present. Repaste them and the `N/A` entries disappear.
 
+If the `N/A` is in the **header** rather than the legend, the cause is
+different: `in_header: before_now` on a series that does *not* run into the
+future. Remove that line from any series without a `data_generator` — see
+the next question.
+
 ## The number in the chart legend doesn't match the sensor
 
 Correct, and it's not a SEMS bug: apexcharts-card shows each series' **last
 plotted value**, not the value at this moment. On a 48-hour card that's
 23:00 on the last day drawn. So a legend reading "Rank: 6" while
-`sensor.sems_rank` says 14 is consistent — 6 is tonight's last hour, 14 is
+`sensor.sems_rank` says 14 is consistent — 6 is tomorrow's last hour, 14 is
 now.
 
-Want the current numbers? Read the entities (`sensor.sems_rank`,
-`sensor.sems_current_price`, `sensor.sems_relative_score`) on a normal
-Entities card, or hover the chart for a per-hour tooltip. You can also hide
-the legend numbers entirely by adding `show: {legend_value: false}` to a
-series.
+**The fix is to show the current hour in the card header instead**, which
+every card on [Dashboard charts](Dashboard-charts) now does — repaste
+them, or add this yourself:
+
+```yaml
+header:
+  show: true
+  show_states: true
+  colorize_states: true
+series:
+  - show:
+      in_header: before_now  # the value just before now
+      legend_value: false    # hide the misleading bottom number
+```
+
+`in_header: before_now` needs apexcharts-card v1.8.0 or newer, and belongs
+**only on series that run into the future** (the ones with a
+`data_generator`). On an ordinary history series it shows `N/A` — such a
+series already ends at now, so its last value is the current one anyway.
 
 ## My charts show a gap for tomorrow. Is that a bug?
 
