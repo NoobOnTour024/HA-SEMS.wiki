@@ -1,8 +1,10 @@
 # Configuration
 
 SEMS is configured entirely through the UI. During setup you get two
-screens; afterwards you can change everything (except the source entities)
-via **Settings → Devices & services → SEMS → Configure**.
+screens; afterwards you can change everything — including the two source
+entities — via **Settings → Devices & services → SEMS → Configure**. So if
+you switch to a different price or solar-forecast integration later, just
+point SEMS at the new sensor; there is no need to remove and re-add it.
 
 **The golden rule: only the two source entities are required. Every other
 setting has a default that works.**
@@ -28,8 +30,9 @@ formats and detects the right one automatically:
 ### PV forecast entity (optional)
 
 Pick **any sensor of your solar forecast integration** — for example
-Forecast.Solar's *Estimated energy production - today*. SEMS finds the
-hourly forecast in one of two ways, automatically:
+Forecast.Solar's or Open-Meteo Solar Forecast's *Estimated energy
+production - today*. SEMS finds the hourly forecast in one of two ways,
+automatically:
 
 1. **Hourly attributes on the entity itself** — some integrations put the
    hourly forecast in attributes (a `watts` dict, or a Solcast-style
