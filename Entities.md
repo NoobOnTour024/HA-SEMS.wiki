@@ -103,14 +103,41 @@ automation:
 ## `binary_sensor.sems_best_2h_block` (and 3h, 4h)
 
 For appliances that need **more than one block** to finish — a dishwasher
-that runs 2 hours, a washing machine cycle of 3. Each sensor finds the
-best *consecutive* run of that length in the coming window and turns
-**ON** when that run starts now: the moment to switch the appliance on.
+that runs 2 hours, a washing machine cycle of 3. Each sensor plans the
+best *consecutive* run of that length and is **ON for the whole run**:
+switch the appliance on when it turns ON, and it stays on for exactly
+2, 3 or 4 hours.
+
+The rules SEMS follows:
+
+- **One run per day.** Today gets one best run; when it is over, the next
+  plan is tomorrow's (visible as soon as tomorrow's prices publish, around
+  13:00). A run may cross midnight — the *start* decides which day it
+  belongs to.
+- **The plan is fixed once it starts.** New prices no longer move a run
+  that is under way, so the sensor never cuts a wash cycle short or drags
+  on past it.
+- **Only whole blocks.** A run never starts in an hour that is already
+  running, so the appliance always gets its full first hour.
 
 Attributes: `planned_start`, `planned_end` and `average_score` of the
-best run — always visible, so you can also automate on the start time or
-show the plan on a dashboard. Because SEMS re-plans every block, the
-planned start can shift when new prices arrive.
+planned run — always visible, so you can also automate on the start time
+or show the plan on a dashboard. Until the run starts the plan can still
+shift when new prices arrive. `day_done` names the day whose run is
+already behind us; it is what lets SEMS pick up where it left off after a
+restart, so a restart never starts a second run on the same day.
+
+Between the end of today's run and the moment tomorrow's prices publish
+(around 13:00) there is simply nothing to plan: `planned_start` and
+`planned_end` are then `null` while `day_done` shows today.
+
+> **Changed in v0.9.0.** These sensors used to be ON only while "the best
+> run of the coming 24 hours" happened to start in the current block,
+> recomputed on every update. On a day whose scores slowly declined that
+> was the current hour over and over (the sensor stayed ON for hours), and
+> when tomorrow's prices published it flipped off and on again — several
+> appliance starts a day. Automations that trigger on the sensor turning
+> **ON** keep working unchanged.
 
 ```yaml
 automation:
@@ -177,6 +204,18 @@ The 0–100 slider that defines what a "good hour" means:
 | 50 | Price and solar self-consumption matter equally (default). |
 | 0 | Only solar production matters — sunniest hours win. |
 
+A bare slider doesn't show which end is which, so this one tells you: its
+name is *Balance: solar ↔ price* (the two ends in slider order: solar on
+the left at 0, price on the right at 100), its icon is a sun below 50, a
+euro sign above 50 and a pair of scales at exactly 50, and its attributes
+say in words what the current position means:
+
+| Attribute | Meaning |
+|---|---|
+| `price_weight` / `solar_weight` | The two weights in percent (they add up to 100). |
+| `meaning` | e.g. `mostly price (80% price, 20% solar)`. |
+| `scale` | A one-line reminder of what 0, 50 and 100 mean. |
+
 Changes take effect immediately and survive restarts.
 
 ## `binary_sensor.sems_pause_now`
@@ -220,12 +259,20 @@ for the time of year, the state changes to `CHECK SETTINGS` and
 [the FAQ](FAQ#the-solar-forecast-looks-much-lower-than-what-my-panels-really-do).
 
 The other attributes show where the data came from (`price_source`,
-`pv_source`), the peak itself (`pv_peak_watts`,
+`pv_source`), when it last came in (`price_last_read`, `pv_last_read`),
+why the latest read failed if it did (`price_read_error`,
+`pv_read_error` — normally empty), the peak itself (`pv_peak_watts`,
 `pv_peak_percent_of_capacity`), and an `hourly_overview`: one row per hour
 with the PV forecast, the raw market price, the all-in price, the export
 price, the effective price, the score and the rank. If a number ever looks
 off, this is where you check what SEMS is actually working with — see
 [Check that it works](Check-that-it-works).
+
+When a read fails, SEMS keeps going on the data it read last, and the state
+says so: `(cached; last read failed)` after the hours of prices, or
+`cached PV forecast` instead of `PV forecast`. Both markers vanish at the
+next successful read — see
+[the FAQ](FAQ#my-entities-flickered-to-unavailable-every-hour--what-was-that).
 
 Turn debug mode off via **Configure** once you trust the numbers — the
 sensor disappears.

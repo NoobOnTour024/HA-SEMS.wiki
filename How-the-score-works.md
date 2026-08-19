@@ -110,14 +110,16 @@ always next to each other. For that, SEMS also finds the best
 *consecutive* run of 2, 3 and 4 hours:
 
 - `binary_sensor.sems_best_2h_block` (and `3h`, `4h`) turns **ON** when
-  the best run starts *now* — switch the appliance on at that moment.
-- Its attributes always show when the best run is *planned*
+  that run starts — switch the appliance on at that moment — and stays ON
+  for exactly the whole run.
+- Its attributes always show when the run is *planned*
   (`planned_start`, `planned_end`, `average_score`), so you can also
   automate on the clock.
 
-Because SEMS re-plans every block (new prices can arrive), the planned
-start can shift during the day — the attributes always show the current
-plan.
+Each day gets **one** run per sensor: once today's is over, the next plan
+is tomorrow's. Until a run starts the plan can still shift when new prices
+arrive (the attributes always show the current one); once it has started
+it is fixed, so the appliance is never cut short.
 
 ## When data is missing
 
@@ -125,6 +127,10 @@ plan.
   prices are not known yet appear in `scores_24h` with empty (`null`)
   values — charts show a gap, automations see no rank for those blocks,
   and nothing is guessed.
+- A source that can't be read for a moment (the price entity is briefly
+  unavailable, an API call fails)? SEMS carries on with the prices and
+  forecast it read last — day-ahead prices don't change once published —
+  and says so in the diagnostics sensor.
 - Fewer than 6 hours of price data (normally only when a source is
   broken)? SEMS marks its entities unavailable and writes a warning to
   the log, rather than pretending to know something it doesn't.

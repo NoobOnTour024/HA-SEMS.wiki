@@ -19,7 +19,8 @@ What to check:
 | `24h of prices` (or 13–23h before ~13:00) | Prices are being read correctly. |
 | `PV forecast found (peak ... W)` | Your solar forecast is being read — the peak should roughly match what your Energy dashboard predicts for the best hour. |
 | `no PV data (treated as 0 W)` | Fine if you configured no PV entity; a problem if you did. |
-| The sensor is `unavailable` | Fewer than 6 hours of prices found — check your price entity and the Home Assistant log (search for "SEMS"). |
+| `(cached; last read failed)` after the hours | The latest read of the price source failed (it happens, e.g. right at the top of the hour); SEMS carries on with the prices it read before. Check `price_read_error` if it doesn't clear by itself. |
+| The sensor is `unavailable` | SEMS never managed to read prices, or fewer than 6 hours are known — check your price entity and the Home Assistant log (search for "SEMS"). |
 
 Now open the sensor's **attributes**:
 

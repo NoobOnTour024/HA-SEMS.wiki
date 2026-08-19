@@ -2,11 +2,46 @@
 
 ## My entities are unavailable. Why?
 
-SEMS needs at least **6 hours** of price data to say anything meaningful.
-If it finds fewer, it marks its entities unavailable instead of guessing,
-and writes a warning to the Home Assistant log (search for "sems"). Usual
-causes: the price entity is unavailable itself, or it isn't a supported
-format — see [Configuration](Configuration).
+Two possible reasons:
+
+1. **SEMS has never managed to read any prices** (usually right after a
+   restart, or with a price entity that isn't a supported format — see
+   [Configuration](Configuration)). It keeps retrying by itself.
+2. **Fewer than 6 hours of prices are known.** SEMS needs at least that
+   much to say anything meaningful, so it marks its entities unavailable
+   instead of guessing.
+
+In both cases it writes a warning to the Home Assistant log (search for
+"SEMS").
+
+A price entity that is briefly unavailable, or an API call that fails for
+a moment, is **not** a reason any more: since **v0.9.2** SEMS keeps the
+prices and forecast it read last and simply carries on with those — see
+the next question.
+
+## My entities flickered to "unavailable" every hour — what was that?
+
+Fixed in **v0.9.2**. Every hour, right at the top of the hour, the price
+source could not be read for a few seconds: the Nord Pool API is swamped
+at that moment (every Nord Pool user in the world refreshes then), and
+some price entities are briefly `unavailable` while their own integration
+refreshes. SEMS used to treat that as "no data" and mark all its entities
+unavailable until the next good read, 10–30 seconds later — long enough
+for an automation to switch on the glitch.
+
+Now SEMS keeps the last successfully read prices (day-ahead prices don't
+change once published) and forecast, and computes from those when a read
+fails. You'll see it in the diagnostics sensor, and nowhere else:
+
+- its state says `(cached; last read failed)` after the hours of prices,
+  or `cached PV forecast` instead of `PV forecast`,
+- `price_read_error` / `pv_read_error` say when and why the read failed,
+- `price_last_read` / `pv_last_read` say when data last came in.
+
+Everything disappears again at the next successful read. If you still
+have an automation that triggers on SEMS, consider adding
+`not_from: [unavailable, unknown]` to its state trigger anyway — it never
+hurts.
 
 ## `sensor.sems_current_price` doesn't match what I pay
 
@@ -212,9 +247,23 @@ external connections, no dependencies, no cloud.
 
 ## How often does SEMS update?
 
-At the top of every hour, plus whenever one of your source sensors changes
-(e.g. when tomorrow's prices arrive). Moving the balance slider also
-recalculates immediately.
+At the top of every hour (every quarter in quarter-hour mode), plus
+whenever one of your source sensors changes (e.g. when tomorrow's prices
+arrive). Moving the balance slider also recalculates immediately.
+
+With the core **Nord Pool** integration SEMS has to ask Nord Pool's API for
+the prices itself, so it is careful with that: it only asks for the days it
+doesn't have yet — tomorrow until that is published (~13:00 CET), and
+nothing at all once both days are in. Every other source is read locally.
+
+## Which side of the balance slider is solar?
+
+The **left** (0) is solar, the **right** (100) is price — and since
+**v0.9.2** the slider says so itself: its name reads *Balance: solar ↔
+price* (the two ends in slider order), the icon turns into a sun when you
+move it left of 50 and into a euro sign right of 50, and its attributes
+spell out the current weights (`price_weight`, `solar_weight`, `meaning`,
+`scale`). See [Entities](Entities#numbersems_balance).
 
 ## Can SEMS control my devices directly?
 

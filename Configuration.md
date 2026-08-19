@@ -193,10 +193,12 @@ numbers**:
 `number.sems_balance` lives on your dashboard, not in the settings, because
 it's meant to be played with:
 
-- **100** — only the (effective) price matters. Cheapest hours win.
-- **0** — only solar self-consumption matters. Sunniest hours win.
+- **100** (right) — only the (effective) price matters. Cheapest hours win.
+- **0** (left) — only solar self-consumption matters. Sunniest hours win.
 - **50** (default) — both matter equally.
 
-Moving the slider recalculates all scores immediately, so you can see the
+The slider shows this itself: its name reads *Balance: solar ↔ price*
+(the two ends in slider order) and its icon becomes a sun left of 50 and a
+euro sign right of 50. Moving it recalculates all scores immediately, so you can see the
 effect right away in a chart. See
 [Check that it works](Check-that-it-works) for a ready-made chart card.
